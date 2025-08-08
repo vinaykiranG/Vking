@@ -62,12 +62,14 @@ import {
   AvSegment,
   FormatType,
   GenerateVariantsResponse,
+  GetUserSettingsResponse,
   OverlayType,
   PreviousRender,
   RenderedVariant,
   RenderQueueVariant,
   RenderSettings,
   SegmentMarker,
+  UserSetting,
   VariantTextAsset,
 } from './api-calls/api-calls.service.interface';
 import { FileChooserComponent } from './file-chooser/file-chooser.component';
@@ -122,11 +124,14 @@ export type FramingDialogData = {
   styleUrl: './app.component.css',
 })
 export class AppComponent {
-  // Removed settingsSidenav logic; now using dialog
+  // Use a more robust user ID, perhaps from an authentication service
+  // For now, a placeholder or derived from initial auth token
+  userId: string = 'test-user-id-123'; // IMPORTANT: Replace with actual user ID logic
 
   openSettingsDialog() {
     this.dialog.open(SettingsDialogComponent, {
       width: '800px',
+      data: { userId: this.userId }
     });
   }
   loading = false;

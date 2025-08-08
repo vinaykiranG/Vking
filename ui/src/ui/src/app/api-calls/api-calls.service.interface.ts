@@ -166,6 +166,18 @@ export interface SegmentMarker {
   canvas_position: number;
 }
 
+export interface UserSetting {
+  id?: string; // Optional for saved settings
+  brandName: string;
+  logo: string; // Base64 or GCS signed URL
+  primaryColor: string;
+}
+
+export interface GetUserSettingsResponse {
+  current_settings?: UserSetting;
+  saved_settings: UserSetting[];
+}
+
 export interface ApiCalls {
   uploadVideo(
     file: Blob,
@@ -215,4 +227,9 @@ export interface ApiCalls {
     gcsFolder: string,
     segmentMarkers: SegmentMarker[]
   ): Observable<string>;
+  getSettings(userId: string): Observable<GetUserSettingsResponse>;
+  saveCurrentSettings(userId: string, settings: UserSetting): Observable<any>;
+  addSavedSetting(userId: string, newSetting: UserSetting): Observable<any>;
+  getSavedSettings(userId: string): Observable<UserSetting[]>;
+  deleteSavedSetting(userId: string, settingId: string): Observable<any>;
 }

@@ -17,6 +17,8 @@
 This module provides methods for interacting with Google Cloud Storage.
 """
 
+import base64
+import datetime
 import logging
 import os
 import pathlib
@@ -284,3 +286,42 @@ def download_gcs_dir(
       output_dir,
   )
   return count_files
+
+
+def upload_base64_to_gcs(base64_data: str, bucket_name: str, blob_name: str) -> str:
+    """Uploads base64 encoded data to GCS and returns its GCS URI."""
+    storage_client = storage.Client()
+    bucket = storage_client.bucket(bucket_name)
+    blob = bucket.blob(blob_name)
+
+    # Decode base64 data (remove data:image/png;base64, prefix if present)
+    if ',' in base64_data:
+        header, encoded = base64_data.split(',', 1)
+    else:
+        encoded = base64_data
+    decoded_data = base64.b64decode(encoded)
+
+    blob.upload_from_string(decoded_data, content_type='image/png') # Assuming PNG for logos
+    logging.info(f"Uploaded base64 data to gs://{bucket_name}/{blob_name}")
+    return f"gs://{bucket_name}/{blob_name}"
+
+
+def generate_signed_url(gcs_uri: str) -> str:
+    """Generates a signed URL for a GCS object."""
+    if not gcs_uri.startswith('gs://'):
+        raise ValueError("Invalid GCS URI.")
+
+    storage_client = storage.Client()
+
+    path_parts = gcs_uri[5:].split('/', 1)
+    bucket_name = path_parts[0]
+    blob_name = path_parts[1]
+
+    bucket = storage_client.bucket(bucket_name)
+    blob = bucket.blob(blob_name)
+
+    # Generate a signed URL that expires in 1 hour.
+    expiration = datetime.timedelta(hours=1)
+    signed_url = blob.generate_signed_url(expiration=expiration)
+
+    return signed_url

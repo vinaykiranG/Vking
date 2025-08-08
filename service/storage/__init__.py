@@ -14,4 +14,4 @@
 
 """Vigenair storage module."""
 
-from .storage import *
+from . import storage as storage_service

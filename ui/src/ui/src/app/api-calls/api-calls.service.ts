@@ -16,7 +16,8 @@
 
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, NgZone } from '@angular/core';
-import { catchError, Observable, of, retry, switchMap, timer } from 'rxjs';
+import { catchError, map, Observable, of, retry, switchMap, timer } from 'rxjs';
+import { environment } from '../../environments/environment';
 import { CONFIG } from '../../../../config';
 
 import { StringUtil } from '../../../../string-util';
@@ -25,11 +26,13 @@ import {
   GeneratePreviewsResponse,
   GenerateVariantsResponse,
   GenerationSettings,
+  GetUserSettingsResponse,
   PreviewSettings,
   PreviousRunsResponse,
   RenderedVariant,
   RenderQueue,
   SegmentMarker,
+  UserSetting,
   VariantTextAsset,
 } from './api-calls.service.interface';
 
@@ -423,5 +426,51 @@ export class ApiCallsService implements ApiCalls {
         })
         .splitSegment(gcsFolder, segmentMarkers);
     });
+  }
+
+  private getBackendUrl(): string {
+    return environment.production
+      ? ''
+      : 'http://localhost:8000'; // Ensure this points to your FastAPI backend
+  }
+
+  // New settings-related APIs
+  getSettings(userId: string): Observable<GetUserSettingsResponse> {
+    return this.httpClient.get<GetUserSettingsResponse>(
+      `${this.getBackendUrl()}/api/ui-settings/get-settings?user_id=${userId}`
+    ).pipe(catchError(this.handleError('getSettings', { saved_settings: [] } as GetUserSettingsResponse)));
+  }
+
+  saveCurrentSettings(userId: string, settings: UserSetting): Observable<any> {
+    return this.httpClient.post<any>(`${this.getBackendUrl()}/api/ui-settings/save-current-settings?user_id=${userId}`, settings)
+      .pipe(catchError(this.handleError('saveCurrentSettings', {})));
+  }
+
+  addSavedSetting(userId: string, newSetting: UserSetting): Observable<any> {
+    return this.httpClient.post<any>(`${this.getBackendUrl()}/api/ui-settings/add-saved-setting?user_id=${userId}`, newSetting)
+      .pipe(catchError(this.handleError('addSavedSetting', {})));
+  }
+
+  getSavedSettings(userId: string): Observable<UserSetting[]> {
+    return this.httpClient.get<UserSetting[]>(
+      `${this.getBackendUrl()}/api/ui-settings/get-saved-settings?user_id=${userId}`
+    ).pipe(
+      map((response: any) => response.saved_settings || []), // Backend returns {"saved_settings": [...]}
+      catchError(this.handleError('getSavedSettings', []))
+    );
+  }
+
+  deleteSavedSetting(userId: string, settingId: string): Observable<any> {
+    return this.httpClient.delete<any>(
+      `${this.getBackendUrl()}/api/ui-settings/delete-saved-setting?user_id=${userId}&setting_id=${settingId}`
+    ).pipe(catchError(this.handleError('deleteSavedSetting', {})));
+  }
+
+  private handleError<T>(operation = 'operation', result?: T) {
+    return (error: any): Observable<T> => {
+      console.error(`${operation} failed: ${error.message}`);
+      // Let the app keep running by returning an empty result.
+      return of(result as T);
+    };
   }
 }

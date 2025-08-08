@@ -24,7 +24,42 @@ import pathlib
 import subprocess
 from typing import Optional, Sequence, Union
 
+from google.cloud import storage as google_cloud_storage  # Alias to avoid conflict
+from ..storage import storage_service  # Relative import for your local storage service
+
+
 import config as ConfigService
+
+
+# Your project details
+PROJECT_ID = 'demos-dev-467317'
+GCS_BUCKET = 'vigenair-logo-space' # Your specified GCS bucket
+
+def get_signed_uri_from_gcs_uri(uri: str):
+    """Converts a full GCS URI into a temporary signed URL."""
+    if not uri:
+        return ''
+    if os.getenv("ENV") == "dev":
+        url = get_mtls_uri_from_gcs_uri(uri)
+    else:
+        # Extract blob name and bucket from the GCS URI
+        # Assuming uri format: gs://bucket_name/path/to/blob
+        parts = uri[5:].split('/', 1)
+        bucket_name = parts[0]
+        blob_name = parts[1] if len(parts) > 1 else ''
+
+        # Use your local storage_service to generate the signed URL
+        # Ensure storage_service.generate_signed_url expects a GCS URI string
+        url = storage_service.generate_signed_url(uri)
+    return url
+
+def get_mtls_uri_from_gcs_uri(uri: str):
+    """Converts a GCS URI back to a signed mtls URI."""
+    return uri.replace("gs://", "https://storage.mtls.cloud.google.com/")
+
+def get_blob_name_from_gcs_uri(uri: str):
+    """Extracts blob name from a GCS URI."""
+    return '/'.join(uri.split('//')[1].split('/')[1:])
 
 
 class TranscriptionService(enum.Enum):
