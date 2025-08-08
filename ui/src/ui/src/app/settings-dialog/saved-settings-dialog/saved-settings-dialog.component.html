@@ -25,10 +25,10 @@
           <span style="margin-left:8px;">{{ setting.primaryColor }}</span>
         </td>
         <td style="padding: 8px;">
-          <button mat-icon-button color="warn" (click)="deleteSavedSetting(i)" matTooltip="Delete">
+          <button mat-icon-button color="warn" (click)="deleteSavedSetting(setting.id!)" matTooltip="Delete">
             <mat-icon>delete</mat-icon>
           </button>
-          <button mat-icon-button color="primary" (click)="applySavedSetting(i)" matTooltip="Apply">
+          <button mat-icon-button color="primary" (click)="applySavedSetting(setting)" matTooltip="Apply">
             <mat-icon>check_circle</mat-icon>
           </button>
         </td>

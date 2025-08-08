@@ -22,11 +22,13 @@ import {
   GeneratePreviewsResponse,
   GenerateVariantsResponse,
   GenerationSettings,
+  GetUserSettingsResponse,
   PreviewSettings,
   PreviousRunsResponse,
   RenderedVariant,
   RenderQueue,
   SegmentMarker,
+  UserSetting,
   VariantTextAsset,
 } from './api-calls.service.interface';
 
@@ -226,5 +228,29 @@ export class ApiCallsService implements ApiCalls {
         });
       }, 1000);
     });
+  }
+
+  getSettings(userId: string): Observable<GetUserSettingsResponse> {
+    return of({
+      current_settings: {
+        id: '1',
+        brandName: 'Mock Brand',
+        logo: '',
+        primaryColor: '#ff0000',
+      },
+      saved_settings: [],
+    });
+  }
+  saveCurrentSettings(userId: string, settings: UserSetting): Observable<any> {
+    return of({ message: 'Mock settings saved' });
+  }
+  addSavedSetting(userId: string, newSetting: UserSetting): Observable<any> {
+    return of({ message: 'Mock setting added' });
+  }
+  getSavedSettings(userId: string): Observable<UserSetting[]> {
+    return of([]);
+  }
+  deleteSavedSetting(userId: string, settingId: string): Observable<any> {
+    return of({ message: 'Mock setting deleted' });
   }
 }
