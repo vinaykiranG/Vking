@@ -15,6 +15,9 @@
  */
 
 export const CONFIG = {
+  api: {
+    baseUrl: 'http://localhost:8000',
+  },
   cloudStorage: {
     bucket: '<gcs-bucket>',
     endpointBase: 'https://storage.googleapis.com/storage/v1',

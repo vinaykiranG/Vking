@@ -32,6 +32,7 @@ import {
   SegmentMarker,
   VariantTextAsset,
 } from './api-calls.service.interface';
+import { Settings } from '../../types/settings';
 
 @Injectable({
   providedIn: 'root',
@@ -423,5 +424,74 @@ export class ApiCallsService implements ApiCalls {
         })
         .splitSegment(gcsFolder, segmentMarkers);
     });
+  }
+
+  //
+  // Settings API
+  //
+
+  private getHeaders(): Observable<HttpHeaders> {
+    return this.getUserAuthToken().pipe(
+      switchMap(userAuthToken => {
+        return of(new HttpHeaders({
+          'Authorization': `Bearer ${userAuthToken}`,
+          'Content-Type': 'application/json',
+        }));
+      })
+    );
+  }
+
+  createSetting(settingData: { logo_name: string; color: string; }): Observable<Settings> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.post<Settings>(url, settingData, { headers })
+      )
+    );
+  }
+
+  getAllSettings(): Observable<Settings[]> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.get<Settings[]>(url, { headers })
+      )
+    );
+  }
+
+  getCurrentSetting(): Observable<Settings> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/current`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.get<Settings>(url, { headers })
+      )
+    );
+  }
+
+  updateSetting(settingId: string, settingData: { logo_name: string; color: string; }): Observable<Settings> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/${settingId}`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.put<Settings>(url, settingData, { headers })
+      )
+    );
+  }
+
+  deleteSetting(settingId: string): Observable<void> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/${settingId}`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.delete<void>(url, { headers })
+      )
+    );
+  }
+
+  activateSetting(settingId: string): Observable<Settings> {
+    const url = `${CONFIG.api.baseUrl}/api/v1/settings/${settingId}/activate`;
+    return this.getHeaders().pipe(
+      switchMap(headers =>
+        this.httpClient.put<Settings>(url, {}, { headers })
+      )
+    );
   }
 }

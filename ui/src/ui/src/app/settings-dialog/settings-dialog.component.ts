@@ -11,6 +11,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDialog, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { SavedSettingsDialogComponent } from './saved-settings-dialog/saved-settings-dialog.component';
+import { ApiCallsService } from '../api-calls/api-calls.service';
 
 @Component({
   selector: 'app-settings-dialog',
@@ -46,12 +47,28 @@ export class SettingsDialogComponent implements OnInit {
   constructor(
     private snackBar: MatSnackBar,
     public dialogRef: MatDialogRef<SettingsDialogComponent>,
-    private dialog: MatDialog
-  ) {
-    this.loadPersonalizationSettings();
-  }
+    private dialog: MatDialog,
+    private apiCallsService: ApiCallsService
+  ) {}
 
-  ngOnInit() {}
+  ngOnInit() {
+    this.apiCallsService.getCurrentSetting().subscribe({
+      next: (setting) => {
+        this.brandName = setting.logo_name;
+        this.primaryColor = setting.color;
+        this.currentBrandName = setting.logo_name;
+        this.currentPrimaryColor = setting.color;
+        this.applyDynamicTheme();
+      },
+      error: (err) => {
+        if (err.status !== 404) {
+          console.error('Failed to load current settings', err);
+          this.snackBar.open('Failed to load settings.', 'Close', { duration: 3000 });
+        }
+        // If 404, just use default values.
+      }
+    });
+  }
 
   openSavedSettingsDialog() {
     this.dialog.open(SavedSettingsDialogComponent, {
@@ -85,25 +102,28 @@ export class SettingsDialogComponent implements OnInit {
     }
   }
 
-  saveSettings() {
-    const settings = {
-      brandName: this.brandName,
-      logo: this.logoPreview,
-      primaryColor: this.primaryColor,
+  onSave() {
+    const settingData = {
+      logo_name: this.brandName,
+      color: this.primaryColor,
     };
-    localStorage.setItem('uiPersonalizationSettings', JSON.stringify(settings));
-    let list = this.getSavedSettingsList();
-    list.push(settings);
-    localStorage.setItem('uiSavedSettingsList', JSON.stringify(list));
-    this.snackBar.open('Settings saved successfully!', 'Close', {
-      duration: 3000,
-      horizontalPosition: 'center',
+
+    this.apiCallsService.createSetting(settingData).subscribe({
+      next: (newSetting) => {
+        this.snackBar.open('Settings saved successfully!', 'Close', {
+          duration: 3000,
+          horizontalPosition: 'center',
+        });
+        this.currentBrandName = newSetting.logo_name;
+        this.currentPrimaryColor = newSetting.color;
+        this.applyDynamicTheme();
+        this.dialogRef.close(newSetting);
+      },
+      error: (err) => {
+        console.error('Failed to save settings', err);
+        this.snackBar.open('Failed to save settings.', 'Close', { duration: 3000 });
+      }
     });
-    this.currentBrandName = this.brandName;
-    this.currentLogo = this.logoPreview;
-    this.currentPrimaryColor = this.primaryColor;
-    this.applyDynamicTheme();
-    this.dialogRef.close();
   }
 
   resetSettings() {
@@ -123,21 +143,6 @@ export class SettingsDialogComponent implements OnInit {
     this.dialogRef.close();
   }
 
-  getSavedSettingsList() {
-    const list = localStorage.getItem('uiSavedSettingsList');
-    return list ? JSON.parse(list) : [];
-  }
-
-  loadPersonalizationSettings() {
-    const savedSettings = localStorage.getItem('uiPersonalizationSettings');
-    if (savedSettings) {
-      const settings = JSON.parse(savedSettings);
-      this.currentBrandName = settings.brandName || '';
-      this.currentLogo = settings.logo || '';
-      this.currentPrimaryColor = settings.primaryColor || '#3f51b5';
-      this.applyDynamicTheme();
-    }
-  }
 
   applyDynamicTheme() {
     let styleElement = document.getElementById('dynamic-theme-styles') as HTMLStyleElement;

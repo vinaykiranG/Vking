@@ -36,8 +36,14 @@ from google.api_core.client_info import ClientInfo
 from google.cloud import logging as cloudlogging
 import utils as Utils
 
+# Import the new settings router
+from service.settings import settings as settings_router
+
 # Initialize FastAPI app
 app = FastAPI()
+
+# Include the settings router
+app.include_router(settings_router.router)
 
 # Configure Google Cloud Logging client
 lg_client = cloudlogging.Client(

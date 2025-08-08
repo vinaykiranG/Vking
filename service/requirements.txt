@@ -109,6 +109,7 @@ pyasn1==0.6.1
 pyasn1-modules==0.4.2
 pydantic==2.11.7
 pydantic-core==2.33.2
+python-jose[cryptography]==3.3.0
 python-dateutil==2.9.0.post0
 python-iso639==2025.2.18
 pytz==2025.2
