@@ -36,6 +36,9 @@ export const CONFIG = {
       },
     },
   },
+  apiService: {
+    baseUrl: 'http://localhost:8000/api/v1',
+  },
   vertexAi: {
     endpoint: 'aiplatform.googleapis.com',
     projectId: '<gcp-project-id>',

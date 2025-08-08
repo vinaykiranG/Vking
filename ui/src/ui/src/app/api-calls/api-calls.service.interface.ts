@@ -15,6 +15,7 @@
  */
 
 import { Observable } from 'rxjs';
+import { Settings } from 'src/types/settings';
 
 export type FormatType = 'horizontal' | 'vertical' | 'square';
 export type OverlayType =
@@ -215,4 +216,18 @@ export interface ApiCalls {
     gcsFolder: string,
     segmentMarkers: SegmentMarker[]
   ): Observable<string>;
+
+  // Settings
+  createSetting(settingData: {
+    logo_name: string;
+    color: string;
+  }): Observable<Settings>;
+  getAllSettings(): Observable<Settings[]>;
+  getCurrentSetting(): Observable<Settings>;
+  updateSetting(
+    settingId: string,
+    settingData: { logo_name: string; color: string }
+  ): Observable<Settings>;
+  deleteSetting(settingId: string): Observable<any>;
+  activateSetting(settingId: string): Observable<Settings>;
 }

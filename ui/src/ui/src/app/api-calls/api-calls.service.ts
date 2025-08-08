@@ -18,6 +18,7 @@ import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable, NgZone } from '@angular/core';
 import { catchError, Observable, of, retry, switchMap, timer } from 'rxjs';
 import { CONFIG } from '../../../../config';
+import { Settings } from 'src/types/settings';
 
 import { StringUtil } from '../../../../string-util';
 import {
@@ -423,5 +424,78 @@ export class ApiCallsService implements ApiCalls {
         })
         .splitSegment(gcsFolder, segmentMarkers);
     });
+  }
+
+  // Settings
+  createSetting(settingData: {
+    logo_name: string;
+    color: string;
+  }): Observable<Settings> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.post<Settings>(url, settingData, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
+  }
+
+  getAllSettings(): Observable<Settings[]> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.get<Settings[]>(url, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
+  }
+
+  getCurrentSetting(): Observable<Settings> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/current`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.get<Settings>(url, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
+  }
+
+  updateSetting(
+    settingId: string,
+    settingData: { logo_name: string; color: string }
+  ): Observable<Settings> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/${settingId}`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.put<Settings>(url, settingData, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
+  }
+
+  deleteSetting(settingId: string): Observable<any> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/${settingId}`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.delete(url, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
+  }
+
+  activateSetting(settingId: string): Observable<Settings> {
+    const url = `${CONFIG.apiService.baseUrl}/settings/${settingId}/activate`;
+    return this.getUserAuthToken().pipe(
+      switchMap(token =>
+        this.httpClient.put<Settings>(url, null, {
+          headers: new HttpHeaders({ Authorization: `Bearer ${token}` }),
+        })
+      )
+    );
   }
 }

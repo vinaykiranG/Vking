@@ -291,3 +291,28 @@ def get_media_duration(input_file_path: str) -> float:
       description=f'get duration of [{input_file_path}] with ffprobe',
   )
   return float(output)
+
+
+from service.storage.storage import storage_service
+
+def get_blob_name_from_gcs_uri(uri: str) -> str:
+    """Extracts the blob name from a GCS URI."""
+    if not uri.startswith("gs://"):
+        raise ValueError("Invalid GCS URI. Must start with 'gs://'.")
+    parts = uri[5:].split('/', 1)
+    if len(parts) < 2:
+        return ""
+    return parts[1]
+
+def get_mtls_uri_from_gcs_uri(uri: str):
+    """Converts a GCS URI back to a sign mtls URI."""
+    return uri.replace("gs://", "https://storage.mtls.cloud.google.com/")
+
+def get_signed_uri_from_gcs_uri(uri: str):
+    """Converts a full GCS URI into a temporary signed URL."""
+    if os.getenv("ENV") == "dev":
+        url = get_mtls_uri_from_gcs_uri(uri)
+    else:
+        blob_name = get_blob_name_from_gcs_uri(uri)
+        url = storage_service.generate_signed_url(blob_name)
+    return url

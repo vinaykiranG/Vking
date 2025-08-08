@@ -30,6 +30,7 @@ import uvicorn
 import combiner as CombinerService
 import config as ConfigService
 import extractor as ExtractorService
+from settings import router as settings_router
 # functions_framework is no longer needed for Uvicorn-based local testing
 # import functions_framework
 from google.api_core.client_info import ClientInfo
@@ -38,6 +39,8 @@ import utils as Utils
 
 # Initialize FastAPI app
 app = FastAPI()
+
+app.include_router(settings_router)
 
 # Configure Google Cloud Logging client
 lg_client = cloudlogging.Client(

@@ -15,26 +15,28 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let setting of savedSettingsList; let i = index">
+      <tr *ngFor="let setting of savedSettingsList">
+        <td style="padding: 8px;">{{ setting.logo_name }}</td>
         <td style="padding: 8px;">
-          <img [src]="setting.logo || './assets/dummy.svg'" alt="Logo" style="height: 40px; width: 40px; object-fit: contain;" />
-        </td>
-        <td style="padding: 8px;">{{ setting.brandName }}</td>
-        <td style="padding: 8px;">
-          <span style="display:inline-block; width:24px; height:24px; border-radius:50%; border:1px solid #ccc; vertical-align:middle; background:{{setting.primaryColor}}"></span>
-          <span style="margin-left:8px;">{{ setting.primaryColor }}</span>
+          <span style="display:inline-block; width:24px; height:24px; border-radius:50%; border:1px solid #ccc; vertical-align:middle; background:{{setting.color}}"></span>
+          <span style="margin-left:8px;">{{ setting.color }}</span>
         </td>
         <td style="padding: 8px;">
-          <button mat-icon-button color="warn" (click)="deleteSavedSetting(i)" matTooltip="Delete">
+          <mat-chip [ngClass]="{'active-chip': setting.is_active}">
+            {{ setting.is_active ? 'Active' : 'Inactive' }}
+          </mat-chip>
+        </td>
+        <td style="padding: 8px;">
+          <button mat-icon-button color="warn" (click)="onDelete(setting.id)" matTooltip="Delete Setting">
             <mat-icon>delete</mat-icon>
           </button>
-          <button mat-icon-button color="primary" (click)="applySavedSetting(i)" matTooltip="Apply">
+          <button mat-icon-button color="primary" (click)="onActivate(setting.id)" matTooltip="Activate Setting" [disabled]="setting.is_active">
             <mat-icon>check_circle</mat-icon>
           </button>
         </td>
       </tr>
       <tr *ngIf="!savedSettingsList || savedSettingsList.length === 0">
-        <td colspan="4" style="text-align:center; padding: 16px;">No saved settings.</td>
+        <td colspan="4" style="text-align:center; padding: 16px;">No saved settings found.</td>
       </tr>
     </tbody>
   </table>
